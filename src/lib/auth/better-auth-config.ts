@@ -1,4 +1,5 @@
 import { passkey } from "@better-auth/passkey";
+import { mockGitHub } from "@mockatoo/connect-better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor, username } from "better-auth/plugins";
 import { getAuthFeatureConfig, getAuthSecret } from "@/lib/auth/config";
@@ -38,6 +39,14 @@ const googleClientSecret = readSecretEnvValue(
   process.env.AUTH_GOOGLE_CLIENT_SECRET,
 );
 const passwordResetTokenTtlConfig = getPasswordResetTokenTtlConfig();
+const mockGitHubEnabled =
+  (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test") ||
+  process.env.CI === "true";
+const githubOptions = {
+  clientId: githubClientId || "mock-github-client-id",
+  clientSecret: githubClientSecret || "mock-github-client-secret",
+  scope: ["read:user", "user:email"],
+};
 const passwordResetTokenTtlSeconds = passwordResetTokenTtlConfig.value;
 
 if (passwordResetTokenTtlConfig.usedFallback) {
@@ -51,9 +60,7 @@ function buildSocialProviders(disableImplicitSignUp: boolean) {
     ...(githubClientId && githubClientSecret
       ? {
           github: {
-            clientId: githubClientId,
-            clientSecret: githubClientSecret,
-            scope: ["read:user", "user:email"],
+            ...githubOptions,
             disableImplicitSignUp,
           },
         }
@@ -84,6 +91,7 @@ const authPlugins = [
   twoFactor({ issuer: "GitHub Release Monitor" }),
   ...(passkeyEnabled ? [passkey()] : []),
   nextCookies(),
+  ...(mockGitHubEnabled ? [mockGitHub(githubOptions)] : []),
 ];
 
 const configuredSocialProviders = Object.keys(authSocialProviders);
@@ -188,7 +196,11 @@ function buildAuthConfig() {
   return {
     ...buildAuthBaseConfig(),
     emailAndPassword: buildEmailAndPasswordConfig(!signupEnabled),
-    ...(hasSocialProviders ? { socialProviders: authSocialProviders } : {}),
+    ...(mockGitHubEnabled
+      ? {}
+      : hasSocialProviders
+        ? { socialProviders: authSocialProviders }
+        : {}),
   };
 }
 
@@ -196,7 +208,11 @@ function buildSetupAuthConfig() {
   return {
     ...buildAuthBaseConfig(),
     emailAndPassword: buildEmailAndPasswordConfig(false),
-    ...(hasSocialProviders ? { socialProviders: setupSocialProviders } : {}),
+    ...(mockGitHubEnabled
+      ? {}
+      : hasSocialProviders
+        ? { socialProviders: setupSocialProviders }
+        : {}),
   };
 }
 
@@ -259,6 +275,6 @@ export function isSocialProviderConfigured(
   provider: SocialLoginProvider,
 ): boolean {
   return provider === "github"
-    ? Boolean(githubClientId && githubClientSecret)
+    ? mockGitHubEnabled || Boolean(githubClientId && githubClientSecret)
     : Boolean(googleClientId && googleClientSecret);
 }
