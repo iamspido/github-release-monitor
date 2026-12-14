@@ -1,0 +1,53 @@
+name: Mockatoo GitHub sign-in
+
+on:
+  push:
+    branches: [mockatoo-github-release-monitor-signin-e2e]
+  pull_request:
+    paths:
+      - src/lib/auth/**
+      - tests/e2e/github-social-signin.spec.ts
+      - .github/workflows/mockatoo-github-signin.yml
+
+permissions:
+  contents: read
+
+jobs:
+  github-signin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build application
+        run: npm run build
+        env:
+          BETTER_AUTH_SECRET: 9f3c7a1e5b8d2f604a9c1e7b3d5f8062c4a8e1b7d9f3056c2e4a8b1d7f9c3e50
+          BETTER_AUTH_URL: http://localhost:3000
+      - name: Start application
+        run: npm run start > /tmp/github-release-monitor.log 2>&1 &
+        env:
+          BETTER_AUTH_SECRET: 9f3c7a1e5b8d2f604a9c1e7b3d5f8062c4a8e1b7d9f3056c2e4a8b1d7f9c3e50
+          BETTER_AUTH_URL: http://localhost:3000
+          CI: "true"
+          HTTPS: "false"
+          AUTH_SETUP_TOKEN: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+          AUTH_EMAIL: test@example.test
+          AUTH_PASSWORD: TestPassword123
+      - name: Run GitHub sign-in tests
+        run: |
+          if [ -z "$MOCKATOO_TEST_EMAIL" ] || [ -z "$MOCKATOO_TEST_PASSWORD" ]; then
+            echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not configured; the full sign-in test will skip."
+          fi
+          npx playwright test tests/e2e/github-social-signin.spec.ts
+        env:
+          BASE_URL: http://localhost:3000
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+          CI: "true"
+          HTTPS: "false"

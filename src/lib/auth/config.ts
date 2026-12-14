@@ -12,6 +12,13 @@ function hasEnvValue(value: string | undefined): boolean {
   return Boolean(value?.trim());
 }
 
+function isMockGitHubEnabled(env: AuthEnv): boolean {
+  return (
+    (env.NODE_ENV !== "production" && env.NODE_ENV !== "test") ||
+    env.CI === "true"
+  );
+}
+
 export function getAuthSecret(env: AuthEnv = process.env): string {
   return env.BETTER_AUTH_SECRET || env.AUTH_SECRET || "";
 }
@@ -50,8 +57,9 @@ export function isSocialProviderConfigured(
 ): boolean {
   if (provider === "github") {
     return (
-      hasEnvValue(env.AUTH_GITHUB_CLIENT_ID) &&
-      hasEnvValue(env.AUTH_GITHUB_CLIENT_SECRET)
+      isMockGitHubEnabled(env) ||
+      (hasEnvValue(env.AUTH_GITHUB_CLIENT_ID) &&
+        hasEnvValue(env.AUTH_GITHUB_CLIENT_SECRET))
     );
   }
   return (
