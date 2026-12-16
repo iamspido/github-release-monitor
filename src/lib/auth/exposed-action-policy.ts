@@ -5,8 +5,7 @@ import { logger } from "@/lib/logger";
 const logAuth = logger.withScope("Auth");
 
 type RestrictedActionFallback<TResult> =
-  | TResult
-  | (() => TResult | Promise<TResult>);
+  TResult | (() => TResult | Promise<TResult>);
 
 export async function getRestrictedActionError(): Promise<string> {
   const locale = await getLocale();

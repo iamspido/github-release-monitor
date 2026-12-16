@@ -3,11 +3,7 @@ import { isAuthSetupTokenConfigured } from "@/lib/auth/config";
 import { isAuthSetupLocked } from "@/lib/auth/setup-lock";
 
 export type AuthSetupAvailability =
-  | "available"
-  | "token_invalid"
-  | "locked"
-  | "state_unknown"
-  | "user_exists";
+  "available" | "token_invalid" | "locked" | "state_unknown" | "user_exists";
 
 export async function getAuthSetupAvailability(): Promise<AuthSetupAvailability> {
   await ensureAuthDatabaseReady();

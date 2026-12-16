@@ -10,8 +10,7 @@ const LOAD_TIMEOUT_MS = 30_000;
 const DEFAULT_DEADLINE_MS = 2_000;
 
 export type BoundedResult<T> =
-  | { finished: true; value: T }
-  | { finished: false; deadlineMs: number };
+  { finished: true; value: T } | { finished: false; deadlineMs: number };
 
 const HARNESS = `
 import { parentPort as boundedRunPort } from "node:worker_threads";

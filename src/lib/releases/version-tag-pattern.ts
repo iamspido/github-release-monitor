@@ -4,9 +4,7 @@ import {
 } from "@/lib/untrusted-pattern";
 
 export type VersionTagPatternValidationError =
-  | "invalid"
-  | "missing_version_group"
-  | null;
+  "invalid" | "missing_version_group" | null;
 
 export function validateVersionTagPattern(
   value: string | null | undefined,

@@ -13,10 +13,7 @@ export const SECRET_REVEAL_VERIFIED_COOKIE =
 export const SECRET_REVEAL_STEP_UP_TTL_SECONDS = 5 * 60;
 
 export type SecretRevealStepUpMethod =
-  | "password"
-  | "totp"
-  | "passkey"
-  | "social";
+  "password" | "totp" | "passkey" | "social";
 export type SecretRevealSocialProvider = "github" | "google";
 export type SecretRevealTarget = "mail_password" | "apprise_url";
 

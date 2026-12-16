@@ -1,8 +1,7 @@
 export const MAX_REPOSITORY_DISPLAY_NAME_LENGTH = 100;
 
 export type RepositoryDisplayNameNormalizationResult =
-  | { success: true; displayName: string | undefined }
-  | { success: false };
+  { success: true; displayName: string | undefined } | { success: false };
 
 function containsControlCharacter(value: string): boolean {
   return Array.from(value).some((character) => {

@@ -10,7 +10,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
 
 # Install all dependencies (including devDependencies for build)
-RUN npm ci
+# Install scripts are skipped. better-sqlite3 brings its binaries in the
+# package, and npm would compile it with node-gyp instead, as the lock does
+# not keep its "gypfile": false. The install scripts of the other packages
+# only check their optional binaries.
+RUN npm ci --ignore-scripts
 
 # Copy configuration files
 COPY components.json \
@@ -38,7 +42,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package*.json ./
-RUN npm ci && npm cache clean --force
+# Install scripts are skipped, as in the build stage.
+RUN npm ci --ignore-scripts && npm cache clean --force
 
 COPY biome.json ./
 COPY tsconfig.json ./
@@ -57,7 +62,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package*.json ./
-RUN npm ci && npm cache clean --force
+# Install scripts are skipped, as in the build stage.
+RUN npm ci --ignore-scripts && npm cache clean --force
 
 COPY tsconfig.json \
      vitest.setup.ts \
@@ -77,7 +83,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Copy package files and install dependencies (uses lockfile)
 COPY package*.json ./
-RUN npm ci && npm cache clean --force
+# Install scripts are skipped, as in the build stage.
+RUN npm ci --ignore-scripts && npm cache clean --force
 
 # Copy config and source
 COPY components.json \
@@ -109,7 +116,7 @@ RUN node --test .github/actions/star-history/index.test.js >/tmp/star-history-te
  || (cat /tmp/star-history-tests.log; exit 1)
 
 # E2E Stage (Playwright)
-FROM mcr.microsoft.com/playwright:v1.64.1-resolute AS e2e
+FROM mcr.microsoft.com/playwright:v1.66.0-resolute AS e2e
 
 WORKDIR /app
 
@@ -126,7 +133,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
 
 # Copy minimal files for running tests and server
 COPY package*.json ./
-RUN npm install --omit=optional --no-audit --no-fund --production=false \
+# Install scripts are skipped, as in the build stage.
+RUN npm install --omit=optional --ignore-scripts --no-audit --no-fund --production=false \
  && npm cache clean --force
 
 COPY playwright.config.ts ./
@@ -137,9 +145,6 @@ COPY src/i18n/config.ts ./src/i18n/config.ts
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
-
-# Rebuild native module for the glibc-based Playwright image.
-RUN npm rebuild better-sqlite3
 
 # Run Playwright tests using the local runner
 ARG PW_TESTS=""
@@ -183,7 +188,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Copy package files and install dependencies (uses lockfile)
 COPY package*.json ./
-RUN npm install && npm cache clean --force
+# Install scripts are skipped, as in the build stage.
+RUN npm install --ignore-scripts && npm cache clean --force
 
 # Copy config and source
 COPY components.json \

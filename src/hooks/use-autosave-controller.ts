@@ -3,12 +3,7 @@
 import * as React from "react";
 
 export type AutosaveStatus =
-  | "idle"
-  | "waiting"
-  | "saving"
-  | "success"
-  | "error"
-  | "paused";
+  "idle" | "waiting" | "saving" | "success" | "error" | "paused";
 
 export type AutosaveTask = () => Promise<boolean>;
 

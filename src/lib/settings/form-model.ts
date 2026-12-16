@@ -14,9 +14,7 @@ import type { Repository } from "@/types";
 export type RegexValidationError = "invalid" | null;
 export type RangeValidationError = "too_low" | "too_high" | null;
 export type IntegerValidationError =
-  | Exclude<RangeValidationError, null>
-  | "invalid"
-  | null;
+  Exclude<RangeValidationError, null> | "invalid" | null;
 export type CronValidationError = "invalid" | null;
 
 export { parseCustomPreReleaseMarkers };

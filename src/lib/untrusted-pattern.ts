@@ -17,10 +17,7 @@ export const MAX_CACHED_UNTRUSTED_PATTERNS = 128;
 export const MAX_PATTERN_TAG_NAME_LENGTH = 255;
 
 export type UntrustedPatternError =
-  | "invalid"
-  | "unsupported"
-  | "too_long"
-  | "too_complex";
+  "invalid" | "unsupported" | "too_long" | "too_complex";
 
 export type UntrustedPattern = {
   test(text: string): boolean;

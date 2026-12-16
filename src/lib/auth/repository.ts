@@ -142,9 +142,7 @@ function findAuthUserByIdentifier(identifier: string): AuthUserLookup | null {
 }
 
 export type RegistrationConflictResult =
-  | "none"
-  | "username_in_use"
-  | "email_in_use";
+  "none" | "username_in_use" | "email_in_use";
 
 export function findRegistrationConflict(
   username: string,
